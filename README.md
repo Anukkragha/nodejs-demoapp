@@ -36,4 +36,4 @@ docker build -t nodejs-demoapp .
 docker run -p 3000:3000 nodejs-demoapp
 
 ## Docker Hub
-Image: YOUR_DOCKERHUB_USERNAME/nodejs-demoapp:latest
+Image: anukkragha/nodejs-demoapp:latest
