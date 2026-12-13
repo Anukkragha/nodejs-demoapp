@@ -51,3 +51,30 @@ jobs:
           context: .
           push: true
           tags: ${{ vars.DOCKERHUB_USERNAME }}/nodejs-demoapp:latest
+
+  deploy-local:
+    name: Deploy on Windows Computer
+    needs: build-and-push
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Pull Docker Image
+        shell: powershell
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+        run: |
+          docker pull "$($env:DOCKERHUB_USERNAME)/nodejs-demoapp:latest"
+
+      - name: Remove Previous Container
+        shell: powershell
+        run: |
+          if (docker ps -a --format "{{.Names}}" | Select-String -Quiet "^nodejs-demoapp$") {
+            docker rm -f nodejs-demoapp
+          }
+
+      - name: Run Docker Container
+        shell: powershell
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+        run: |
+          docker run -d --restart unless-stopped -p 3000:3000 --name nodejs-demoapp "$($env:DOCKERHUB_USERNAME)/nodejs-demoapp:latest"
